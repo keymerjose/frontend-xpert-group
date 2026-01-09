@@ -1,0 +1,125 @@
+// Variables para diseño responsivo
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+
+// Colores
+$primary-color: #007bff;
+$secondary-color: #6c757d;
+$text-color: #333;
+$bg-color: #f8f9fa;
+$border-color: #dee2e6;
+
+.footer {
+  background-color: $bg-color;
+  border-top: 1px solid $border-color;
+  margin-top: auto;
+  padding: 2rem 0 1rem;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  
+  @media (min-width: $breakpoint-md) {
+    padding: 0 2rem;
+  }
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+  }
+}
+
+.footer-section {
+  .footer-title {
+    color: $primary-color;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  
+  .section-title {
+    color: $text-color;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  
+  .footer-description {
+    color: $secondary-color;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  
+  li {
+    margin-bottom: 0.5rem;
+  }
+  
+  .footer-link {
+    color: $secondary-color;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    
+    &:hover {
+      color: $primary-color;
+      text-decoration: underline;
+    }
+  }
+}
+
+.tech-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  
+  li {
+    color: $secondary-color;
+    margin-bottom: 0.5rem;
+    position: relative;
+    padding-left: 1rem;
+    
+    &::before {
+      content: '•';
+      color: $primary-color;
+      position: absolute;
+      left: 0;
+    }
+  }
+}
+
+.footer-bottom {
+  border-top: 1px solid $border-color;
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 0.5rem;
+  
+  @media (min-width: $breakpoint-md) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .copyright,
+  .version {
+    color: $secondary-color;
+    font-size: 0.9rem;
+    margin: 0;
+  }
+}

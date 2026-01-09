@@ -1,0 +1,273 @@
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-1">🐱 Razas de Gatos</h1>
+                    <p class="text-muted">Explora las diferentes razas de gatos y sus características</p>
+                </div>
+                <button type="button" class="btn btn-outline-primary" (click)="goToBreedsTable()">
+                    <i class="bi bi-table"></i>
+                    Ver Tabla de Razas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Alert -->
+    <div class="row mb-3" *ngIf="errorMessage">
+        <div class="col-12">
+            <div class="alert alert-danger alert-dismissible" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                {{ errorMessage }}
+                <button type="button" class="btn-close" (click)="clearError()"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y Selección -->
+    <div class="row mb-4">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <!-- Selector de Raza -->
+                    <div class="mb-3">
+                        <label for="breedSelect" class="form-label">Seleccionar raza:</label>
+                        <select id="breedSelect" class="form-select" [(ngModel)]="selectedBreedId"
+                            (change)="onBreedSelect()" [disabled]="isLoadingBreeds">
+                            <option value="">-- Selecciona una raza --</option>
+                            <option *ngFor="let breed of filteredBreeds" [value]="breed.id">
+                                {{ breed.name }}
+                            </option>
+                        </select>
+
+                        <!-- Loading breeds -->
+                        <div *ngIf="isLoadingBreeds" class="mt-2">
+                            <div class="d-flex align-items-center text-muted">
+                                <div class="spinner-border spinner-border-sm me-2"></div>
+                                Cargando razas...
+                            </div>
+                        </div>
+
+                        <!-- Total de razas -->
+                        <div *ngIf="!isLoadingBreeds && breeds.length > 0" class="mt-2">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Total: {{ filteredBreeds.length }} de {{ breeds.length }} razas
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información de la Raza Seleccionada -->
+    <div class="row" *ngIf="selectedBreedId">
+
+        <!-- Imagen Principal y Galería -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-images me-2"></i>
+                        Galería de Imágenes
+                    </h5>
+
+                    <!-- Imagen Principal de la Raza (del API breeds) -->
+                    <div *ngIf="selectedBreed?.imageUrl && !isLoadingBreedInfo" class="mb-3">
+                        <div class="main-breed-image">
+                            <img [src]="selectedBreed?.imageUrl" [alt]="selectedBreed?.name + ' - imagen principal'"
+                                class="img-fluid rounded shadow-sm" loading="lazy" />
+                            <div class="text-center mt-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-star me-1"></i>
+                                    Imagen oficial de la raza
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loading Images -->
+                    <div *ngIf="isLoadingImages" class="text-center py-3">
+                        <div class="spinner-border text-primary mb-3"></div>
+                        <p class="text-muted">Cargando galería adicional...</p>
+                    </div>
+
+                    <!-- Carrusel de Imágenes Adicionales -->
+                    <div *ngIf="!isLoadingImages && breedImages.length > 0">
+                        <h6 class="mb-3">
+                            <i class="bi bi-collection me-1"></i>
+                            Galería Adicional ({{ breedImages.length }} imágenes)
+                        </h6>
+
+                        <div id="catCarousel" class="carousel slide" data-bs-ride="carousel">
+
+                            <!-- Indicadores -->
+                            <div class="carousel-indicators" *ngIf="breedImages.length > 1">
+                                <button *ngFor="let image of breedImages; let i = index" type="button"
+                                    [class.active]="i === currentImageIndex" (click)="goToImage(i)"></button>
+                            </div>
+
+                            <!-- Imágenes -->
+                            <div class="carousel-inner">
+                                <div *ngFor="let image of breedImages; let i = index" class="carousel-item"
+                                    [class.active]="i === currentImageIndex">
+                                    <img [src]="image.url" class="d-block w-100 carousel-image"
+                                        [alt]="image.breedName + ' imagen ' + (i + 1)" loading="lazy" />
+                                    <!-- Información de la imagen -->
+                                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 rounded">
+                                        <h6>{{ image.breedName }}</h6>
+                                        <p>
+                                            <small>
+                                                {{ image.width }} x {{ image.height }}px
+                                                <span class="ms-2">
+                                                    <i class="bi bi-image me-1"></i>
+                                                    ID: {{ image.id }}
+                                                </span>
+                                            </small>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Controles -->
+                            <button class="carousel-control-prev" type="button" (click)="previousImage()"
+                                [disabled]="breedImages.length <= 1" *ngIf="breedImages.length > 1">
+                                <span class="carousel-control-prev-icon"></span>
+                            </button>
+
+                            <button class="carousel-control-next" type="button" (click)="nextImage()"
+                                [disabled]="breedImages.length <= 1" *ngIf="breedImages.length > 1">
+                                <span class="carousel-control-next-icon"></span>
+                            </button>
+                        </div>
+
+                        <!-- Información detallada de la imagen actual -->
+                        <div class="text-center mt-3" *ngIf="breedImages.length > 1">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Imagen {{ currentImageIndex + 1 }} de {{ breedImages.length }} •
+                                {{ breedImages[currentImageIndex].width }} x {{ breedImages[currentImageIndex].height
+                                }}px
+                            </small>
+                        </div>
+
+                        <!-- Miniaturas (opcional) -->
+                        <div class="d-flex justify-content-center flex-wrap gap-2 mt-3"
+                            *ngIf="breedImages.length > 1 && breedImages.length <= 10">
+                            <img *ngFor="let image of breedImages; let i = index" [src]="image.url"
+                                [alt]="'Miniatura ' + (i + 1)" class="thumbnail-image"
+                                [class.active]="i === currentImageIndex" (click)="goToImage(i)" loading="lazy" />
+                        </div>
+                    </div>
+
+                    <!-- Sin imágenes adicionales -->
+                    <div *ngIf="!isLoadingImages && breedImages.length === 0 && selectedBreed?.imageUrl"
+                        class="text-center py-3">
+                        <i class="bi bi-image text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2">Solo imagen principal disponible</p>
+                    </div>
+
+                    <!-- Sin imágenes -->
+                    <div *ngIf="!isLoadingImages && breedImages.length === 0 && !selectedBreed?.imageUrl"
+                        class="text-center py-3">
+                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">No hay imágenes disponibles para esta raza</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de la Raza -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Información de la Raza
+                    </h5>
+
+                    <!-- Loading Info -->
+                    <div *ngIf="isLoadingBreedInfo" class="text-center py-5">
+                        <div class="spinner-border text-primary mb-3"></div>
+                        <p class="text-muted">Cargando información...</p>
+                    </div>
+
+                    <!-- Información -->
+                    <div *ngIf="!isLoadingBreedInfo && selectedBreed" class="breed-info">
+
+                        <!-- Nombre y Origen -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h4 class="text-primary">{{ selectedBreed.name }}</h4>
+                                <p class="text-muted" *ngIf="selectedBreed.origin">
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    Origen: {{ selectedBreed.origin }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="mb-3" *ngIf="selectedBreed.description">
+                            <h6>
+                                <i class="bi bi-file-text me-1"></i>
+                                Descripción:
+                            </h6>
+                            <p class="text-justify">{{ selectedBreed.description }}</p>
+                        </div>
+
+                        <!-- Información Básica -->
+                        <div class="row mb-3">
+                            <div class="col-md-12 mb-2" *ngIf="selectedBreed.lifeSpan">
+                                <div class="info-item">
+                                    <i class="bi bi-heart-pulse me-2 text-danger"></i>
+                                    <strong>Esperanza de vida:</strong> {{ selectedBreed.lifeSpan }} años
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Temperamento -->
+                        <div class="mb-3" *ngIf="selectedBreed.temperament">
+                            <h6>
+                                <i class="bi bi-emoji-smile me-1"></i>
+                                Temperamento:
+                            </h6>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span *ngFor="let trait of selectedBreed.temperament.split(', ')"
+                                    class="badge bg-primary bg-opacity-10 text-primary">
+                                    {{ trait }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Enlaces adicionales -->
+                        <div class="mt-4" *ngIf="selectedBreed.wikipediaUrl">
+                            <a [href]="selectedBreed.wikipediaUrl" target="_blank" class="btn btn-outline-primary">
+                                <i class="bi bi-wikipedia me-2"></i>
+                                Ver en Wikipedia
+                                <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div class="row" *ngIf="!selectedBreedId && !isLoadingBreeds">
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="bi bi-cat text-muted" style="font-size: 5rem;"></i>
+                <h3 class="text-muted mt-3">Selecciona una raza</h3>
+                <p class="text-muted">Elige una raza de gato de la lista desplegable para ver su información y galería
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>

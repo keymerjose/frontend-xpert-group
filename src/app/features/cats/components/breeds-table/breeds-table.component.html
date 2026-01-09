@@ -1,0 +1,210 @@
+<div class="container-fluid py-4">
+  
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h2 mb-1">
+            <i class="bi bi-table me-2"></i>
+            Tabla de Razas de Gatos
+          </h1>
+          <p class="text-muted">Lista completa de todas las razas disponibles</p>
+        </div>
+        <button 
+          type="button" 
+          class="btn btn-outline-secondary"
+          (click)="goBack()"
+        >
+          <i class="bi bi-arrow-left me-2"></i>
+          Volver a Galería
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Alert -->
+  <div class="row mb-3" *ngIf="errorMessage">
+    <div class="col-12">
+      <div class="alert alert-danger alert-dismissible" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        {{ errorMessage }}
+        <button 
+          type="button" 
+          class="btn-close" 
+          (click)="clearError()"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="row mb-4">
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <label for="search" class="form-label">
+            <i class="bi bi-search me-1"></i>
+            Buscar razas:
+          </label>
+          <input
+            id="search"
+            type="text"
+            class="form-control"
+            placeholder="Buscar por nombre, origen o temperamento..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+          />
+          <div class="mt-2" *ngIf="!isLoading">
+            <small class="text-muted">
+              <i class="bi bi-info-circle me-1"></i>
+              Mostrando {{ filteredBreeds.length }} de {{ breeds.length }} razas
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="isLoading">
+    <div class="spinner-border text-primary mb-3"></div>
+    <p class="text-muted">Cargando razas...</p>
+  </div>
+
+  <!-- Tabla de Razas -->
+  <div class="card shadow-sm" *ngIf="!isLoading && filteredBreeds.length > 0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light sticky-top">
+          <tr>
+            <th scope="col" class="sortable" (click)="sort('name')">
+              <span>Nombre</span>
+              <i [class]="getSortIcon('name')" class="ms-1"></i>
+            </th>
+            <th scope="col" class="sortable" (click)="sort('origin')">
+              <span>Origen</span>
+              <i [class]="getSortIcon('origin')" class="ms-1"></i>
+            </th>
+            <th scope="col" class="d-none d-md-table-cell sortable" (click)="sort('lifeSpan')">
+              <span>Esperanza de Vida</span>
+              <i [class]="getSortIcon('lifeSpan')" class="ms-1"></i>
+            </th>
+            <th scope="col" class="d-none d-lg-table-cell">Temperamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let breed of paginatedBreeds; let i = index">
+            <td>
+              <div class="d-flex align-items-center">
+                <img 
+                  *ngIf="breed.imageUrl" 
+                  [src]="breed.imageUrl" 
+                  [alt]="breed.name"
+                  class="breed-thumbnail me-3"
+                  loading="lazy"
+                />
+                <div>
+                  <strong>{{ breed.name }}</strong>
+                  <div class="small text-muted">ID: {{ breed.id }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span *ngIf="breed.origin" class="badge bg-secondary bg-opacity-10 text-secondary">
+                <i class="bi bi-geo-alt me-1"></i>
+                {{ breed.origin }}
+              </span>
+              <span *ngIf="!breed.origin" class="text-muted">No especificado</span>
+            </td>
+            <td class="d-none d-md-table-cell">
+              <span *ngIf="breed.lifeSpan">
+                <i class="bi bi-heart-pulse me-1 text-danger"></i>
+                {{ breed.lifeSpan }} años
+              </span>
+              <span *ngIf="!breed.lifeSpan" class="text-muted">No especificado</span>
+            </td>
+            <td class="d-none d-lg-table-cell">
+              <div *ngIf="breed.temperament">
+                <span 
+                  *ngFor="let trait of breed.temperament.split(', ').slice(0, 3)" 
+                  class="badge bg-primary bg-opacity-10 text-primary me-1 mb-1"
+                >
+                  {{ trait }}
+                </span>
+                <span *ngIf="breed.temperament.split(', ').length > 3" class="text-muted small">
+                  +{{ breed.temperament.split(', ').length - 3 }} más
+                </span>
+              </div>
+              <span *ngIf="!breed.temperament" class="text-muted">No especificado</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="card-footer" *ngIf="totalPages > 1">
+      <nav aria-label="Paginación de razas">
+        <ul class="pagination justify-content-center mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <button 
+              class="page-link" 
+              (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage === 1"
+            >
+              <i class="bi bi-chevron-left"></i>
+            </button>
+          </li>
+          
+          <li 
+            *ngFor="let page of [].constructor(totalPages); let i = index" 
+            class="page-item"
+            [class.active]="currentPage === i + 1"
+          >
+            <button 
+              class="page-link" 
+              (click)="goToPage(i + 1)"
+            >
+              {{ i + 1 }}
+            </button>
+          </li>
+          
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            <button 
+              class="page-link" 
+              (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage === totalPages"
+            >
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+      
+      <div class="text-center mt-2">
+        <small class="text-muted">
+          Página {{ currentPage }} de {{ totalPages }} 
+          ({{ itemsPerPage }} elementos por página)
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado vacío -->
+  <div class="text-center py-5" *ngIf="!isLoading && filteredBreeds.length === 0 && breeds.length > 0">
+    <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+    <h3 class="text-muted mt-3">No se encontraron resultados</h3>
+    <p class="text-muted">
+      No hay razas que coincidan con "{{ searchTerm }}"
+    </p>
+    <button 
+      type="button" 
+      class="btn btn-outline-primary"
+      (click)="searchTerm = ''; onSearchChange()"
+    >
+      Limpiar filtro
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,251 @@
+// Variables para diseño responsivo
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+$breakpoint-xl: 1200px;
+
+// Colores
+$primary-color: #007bff;
+$secondary-color: #6c757d;
+$text-color: #333;
+$bg-color: #fff;
+$light-bg: #f8f9fa;
+$border-color: #dee2e6;
+
+// Mixins para reutilización
+@mixin card-style {
+  background: $bg-color;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+}
+
+@mixin section-spacing {
+  padding: 3rem 1rem;
+  
+  @media (min-width: $breakpoint-md) {
+    padding: 4rem 2rem;
+  }
+  
+  @media (min-width: $breakpoint-lg) {
+    padding: 5rem 2rem;
+  }
+}
+
+.home-container {
+  min-height: 100vh;
+}
+
+// Hero Section
+.hero-section {
+  @include section-spacing;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  text-align: center;
+}
+
+.hero-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+  
+  @media (min-width: $breakpoint-md) {
+    font-size: 3.5rem;
+  }
+  
+  @media (min-width: $breakpoint-lg) {
+    font-size: 4rem;
+  }
+}
+
+.hero-subtitle {
+  font-size: 1.2rem;
+  margin-bottom: 3rem;
+  opacity: 0.9;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+  
+  @media (min-width: $breakpoint-md) {
+    font-size: 1.4rem;
+  }
+}
+
+.hero-features {
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+    
+    @media (min-width: $breakpoint-sm) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @media (min-width: $breakpoint-lg) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  
+  .feature-card {
+    @include card-style;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  }
+  
+  .feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .feature-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: white;
+  }
+  
+  .feature-description {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    line-height: 1.5;
+    margin: 0;
+  }
+}
+
+// Technologies Section
+.technologies-section {
+  @include section-spacing;
+  background-color: $light-bg;
+}
+
+.section-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: $text-color;
+  margin-bottom: 3rem;
+  
+  @media (min-width: $breakpoint-md) {
+    font-size: 3rem;
+  }
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  
+  @media (min-width: $breakpoint-sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  @media (min-width: $breakpoint-lg) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tech-card {
+  @include card-style;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  
+  .tech-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  
+  .tech-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: $primary-color;
+    margin-bottom: 0.75rem;
+  }
+  
+  .tech-description {
+    color: $secondary-color;
+    line-height: 1.5;
+    margin: 0;
+  }
+}
+
+// Principles Section
+.principles-section {
+  @include section-spacing;
+  background-color: $bg-color;
+}
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: left;
+  
+  @media (min-width: $breakpoint-md) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+}
+
+.principle-card {
+  @include card-style;
+  padding: 2rem;
+  
+  .principle-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: $primary-color;
+    margin-bottom: 1rem;
+  }
+  
+  .principle-description {
+    color: $secondary-color;
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+// Animaciones y efectos
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.feature-card,
+.tech-card,
+.principle-card {
+  animation: fadeInUp 0.6s ease-out;
+}

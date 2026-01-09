@@ -1,0 +1,33 @@
+<header class="header">
+    <nav class="nav-container">
+        <div class="nav-brand">
+            <a routerLink="/" class="brand-link">
+                <h1 class="brand-title">{{title}}</h1>
+            </a>
+        </div>
+
+        <button class="mobile-menu-btn" [class.active]="isMobileMenuOpen" (click)="toggleMobileMenu()"
+            aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-menu" [class.active]="isMobileMenuOpen" *ngIf="isAuthenticated">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a routerLink="/home" routerLinkActive="active" class="nav-link">Inicio</a>
+                </li>
+                 <li class="nav-item">
+                    <a routerLink="/cats" routerLinkActive="active" class="nav-link">Gatos</a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/profile" routerLinkActive="active" class="nav-link">Perfil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-danger" (click)="logout()">Cerrar Sesión</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</header>

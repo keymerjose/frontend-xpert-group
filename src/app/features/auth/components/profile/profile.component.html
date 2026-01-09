@@ -1,0 +1,65 @@
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-1">
+                        <i class="bi bi-person-circle me-2"></i>
+                        Mi Perfil
+                    </h1>
+                    <p class="text-muted">Información de tu cuenta</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-secondary" (click)="goToCats()">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Volver a Gatos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="text-center py-5" *ngIf="isLoading">
+        <div class="spinner-border text-primary mb-3"></div>
+        <p class="text-muted">Cargando información del usuario...</p>
+    </div>
+
+    <!-- User Profile Content -->
+    <div class="row" *ngIf="!isLoading && userProfile">
+        <!-- Profile Information -->
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Información del Usuario
+                    </h5>
+                </div>
+                <div class="card-body">
+
+                    <!-- Dynamic Properties -->
+                    <div class="row g-3" *ngIf="getProfileProperties().length > 0">
+                        <div class="col-md-6" *ngFor="let property of getProfileProperties()">
+                            <label class="form-label fw-bold">
+                                <i [class]="property.icon + ' me-1'"></i>
+                                {{ property.label }}:
+                            </label>
+                            <div class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                <span *ngIf="property.key === 'id'">
+                                    <code>{{ property.value }}</code>
+                                </span>
+                                <span *ngIf="property.key !== 'id'">
+                                    {{ property.value }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
